@@ -9,10 +9,8 @@ workflows:
         script: |
           SDK="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
           echo "sdk.dir=$SDK" > "$CM_BUILD_DIR/local.properties"
-          echo "SDK=$SDK"
       - name: Build debug APK
         script: |
-          set +e
           if [ -x ./gradlew ]; then
             GRADLE_BIN="./gradlew"
           else
@@ -20,14 +18,6 @@ workflows:
             unzip -q /tmp/gradle-8.7.zip -d /tmp
             GRADLE_BIN="/tmp/gradle-8.7/bin/gradle"
           fi
-          "$GRADLE_BIN" --no-daemon assembleDebug > build_log.txt 2>&1
-          RC=$?
-          echo "GRADLE_EXIT=$RC"
-          tail -n 80 build_log.txt
-          if [ $RC -ne 0 ]; then
-            cp build_log.txt "$CM_BUILD_DIR/build_failure.txt"
-          fi
-          exit 0
+          "$GRADLE_BIN" --no-daemon assembleDebug
     artifacts:
       - app/build/outputs/apk/debug/*.apk
-      - build_failure.txt
