@@ -1,5 +1,6 @@
 package com.afthalrhmn.fathom;
 
+import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
@@ -50,7 +51,11 @@ public class FathomApi {
             if (text.trim().isEmpty()) {
                 return new JSONObject();
             }
-            return new JSONObject(text);
+            try {
+                return new JSONObject(text);
+            } catch (JSONException e) {
+                throw new IOException("Bad JSON from server");
+            }
         } finally {
             if (conn != null) conn.disconnect();
         }
