@@ -32,7 +32,10 @@ import org.json.JSONObject;
 
 import java.io.UnsupportedEncodingException;
 import java.net.URLEncoder;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.Locale;
+import java.util.TimeZone;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -385,11 +388,18 @@ public class MainActivity extends Activity {
     }
 
     private String formatDate(String s) {
-        if (s == null) return "";
-        if (s.length() >= 16) {
-            return "التاريخ: " + s.substring(0, 10) + " الساعة " + s.substring(11, 16);
+        if (s == null || s.isEmpty()) return "";
+        try {
+            SimpleDateFormat in = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.US);
+            in.setTimeZone(TimeZone.getTimeZone("UTC"));
+            Date d = in.parse(s.length() > 19 ? s.substring(0, 19) : s);
+            if (d == null) return s;
+            SimpleDateFormat out = new SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US);
+            out.setTimeZone(TimeZone.getDefault());
+            return "التاريخ: " + out.format(d);
+        } catch (Exception e) {
+            return s;
         }
-        return s;
     }
 
     private void addMeetingCard(final JSONObject m) {
